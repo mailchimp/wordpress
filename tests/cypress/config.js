@@ -1,6 +1,6 @@
+const path = require('path');
 const { defineConfig } = require('cypress');
 const { loadConfig } = require('@wordpress/env/lib/config');
-const getCacheDirectory = require('@wordpress/env/lib/config/get-cache-directory');
 const dotenvPlugin = require('cypress-dotenv');
 
 module.exports = defineConfig({
@@ -54,8 +54,8 @@ module.exports = defineConfig({
  * @returns {object} Updated Cypress Config object.
  */
 const setBaseUrl = async (on, config) => {
-	const cacheDirectory = await getCacheDirectory();
-	const wpEnvConfig = await loadConfig(cacheDirectory);
+	// Read the plugin's own .wp-env.json, so a custom tests port is respected.
+	const wpEnvConfig = await loadConfig(path.resolve(__dirname, '../..'));
 
 	if (wpEnvConfig) {
 		const port = wpEnvConfig.env.tests.port || null;
