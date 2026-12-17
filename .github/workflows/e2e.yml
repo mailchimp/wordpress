@@ -11,7 +11,7 @@ on:
 
 jobs:
   build:
-    uses: mailchimp/wordpress/.github/workflows/build-release-zip.yml@develop
+    uses: ./.github/workflows/build-release-zip.yml
 
   cypress:
     needs: build
