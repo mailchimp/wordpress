@@ -24,9 +24,9 @@
     "env:start": "wp-env start",
     "env:stop": "wp-env stop",
     "env:destroy": "wp-env destroy",
-    "format-js": "10up-toolkit format-js js",
-    "lint-js": "10up-toolkit lint-js js",
-    "lint-style": "10up-toolkit lint-style css",
+    "format-js": "10up-toolkit format-js assets/js includes",
+    "lint-js": "10up-toolkit lint-js assets/js includes",
+    "lint-style": "10up-toolkit lint-style \"assets/css/**/*.{css,scss}\" \"includes/**/*.css\"",
     "start": "10up-toolkit build --watch",
     "build": "10up-toolkit build"
   },
