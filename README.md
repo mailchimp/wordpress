@@ -81,13 +81,63 @@ You need to ensure that the fields are enabled both in your Mailchimp account (A
 
 Internationalization (i18n) is available on GlotPress at [https://translate.wordpress.org/projects/wp-plugins/mailchimp/](https://translate.wordpress.org/projects/wp-plugins/mailchimp/).  Any assistance [translating the plugin](https://translate.wordpress.org/projects/wp-plugins/mailchimp/) is greatly appreciated!
 
+## Development
+
+### Pre-requisites
+
+| Tool | Version |
+| --- | --- |
+| Node.js | 24 |
+| npm | 11 |
+| Composer | 2 |
+| PHP | 7.4 or later |
+| WordPress | 6.6 or later |
+
+`composer.json` sets `config.platform.php` to `7.4`, so Composer only installs packages that run on PHP 7.4.
+
+### Set up
+
+1. Run `nvm use`.
+2. Run `npm install`.
+3. Run `composer install`.
+4. Run `npm run build`.
+
+### npm scripts
+
+| Script | What it does |
+| --- | --- |
+| `npm run build` | Builds the production JS and CSS into `dist/` with 10up-toolkit. |
+| `npm start` | Builds in development mode and rebuilds when a file changes. |
+| `npm run lint-js` | Runs ESLint on `assets/js` and `includes`. |
+| `npm run format-js` | Runs ESLint with `--fix` on `assets/js` and `includes`. |
+| `npm run lint-style` | Runs Stylelint on the CSS and SCSS in `assets/css` and `includes`. |
+| `npm run env:start` | Starts the wp-env Docker environment for the E2E tests. |
+| `npm run env:stop` | Stops the wp-env environment. |
+| `npm run env:destroy` | Deletes the wp-env environment and its data. |
+| `npm run cypress:run` | Runs all E2E tests in headless Chrome. |
+| `npm run cypress:open` | Opens the Cypress app to run E2E tests one at a time. |
+
+### Composer scripts
+
+| Script | What it does |
+| --- | --- |
+| `composer run lint` | Runs PHPCS with the 10up-Default ruleset in `phpcs.xml`. CI runs `vendor/bin/phpcs-changed` on changed lines only. |
+
+To check PHP 7.4 compatibility, run `vendor/bin/phpcs --standard=./phpcs-compat.xml -p -s .`.
+
+### Known caveats
+
+- CI lints only the changed JS files, with `10up-toolkit lint-js`. CI does not lint CSS.
+- Action Scheduler stays on 3.x. Version 4 needs WordPress 6.8, and the plugin supports WordPress 6.6.
+- Cypress stays on 15.x. Cypress 16 removes `cy.exec()`, and `cy.wpCli()` from `@10up/cypress-wp-utils` still uses it. Cypress 16 also removes `Cypress.env()`, which the tests use. Cypress 15 prints a deprecation warning for `Cypress.env()`.
+
 ## E2E tests
 
 The `tests` directory contains end-to-end tests for the project, utilizing Cypress to run tests in an environment created using wp-env.
 
 ### Pre-requisites
 
-- Node.js v20
+- Node.js 24 (see `.nvmrc`)
 - Docker
 - Create an account in [Mailchimp](https://mailchimp.com/)
 
