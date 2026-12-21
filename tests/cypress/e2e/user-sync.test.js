@@ -2,6 +2,30 @@ const { generateRandomEmail } = require('../support/functions/utility');
 
 /* eslint-disable no-undef */
 describe('User Sync Tests', () => {
+	/**
+	 * Waits until the user sync shows its "completed" notice.
+	 *
+	 * The plugin shows each notice once, on the next admin page load. A sync of
+	 * a few users can finish before the page loads after "Manual Sync", so the
+	 * notice may already be on the current page. Check the current page first,
+	 * and reload only while the notice is missing.
+	 *
+	 * @param {number} attempts - Number of reloads so far.
+	 */
+	const waitForUserSyncToComplete = (attempts = 0) => {
+		cy.get('body').then(($body) => {
+			const isComplete =
+				$body.find('.notice-success:contains("User sync process completed.")').length > 0;
+			if (isComplete || attempts >= 9) {
+				return;
+			}
+
+			cy.wait(10000);
+			cy.visit('/wp-admin/admin.php?page=mailchimp_sf_options');
+			waitForUserSyncToComplete(attempts + 1);
+		});
+	};
+
 	before(() => {
 		cy.login();
 		cy.mailchimpLoginIfNotAlreadyLoggedIn();
@@ -71,23 +95,9 @@ describe('User Sync Tests', () => {
 				.click();
 
 			// Verify sync started
-			cy.get('.mailchimp-sf-sync-progress').should('be.visible');
-			cy.get('.sync-status-text').should('contain', 'Syncing users');
+			cy.get('.notice-success').should('contain', 'User sync process has started.');
 
-			const checkSyncStatus = (attempts = 0) => {
-				if (attempts >= 9) return;
-
-				cy.wait(10000);
-				cy.visit('/wp-admin/admin.php?page=mailchimp_sf_options');
-				cy.get('body').then(($body) => {
-					if ($body.find('.mailchimp-sf-sync-progress').length === 0) {
-						return;
-					}
-					checkSyncStatus(attempts + 1);
-				});
-			};
-
-			checkSyncStatus();
+			waitForUserSyncToComplete();
 
 			// Verify success message
 			cy.get('.notice-success').should('be.visible');
@@ -132,23 +142,9 @@ describe('User Sync Tests', () => {
 			.click();
 
 		// Verify sync started
-		cy.get('.mailchimp-sf-sync-progress').should('be.visible');
-		cy.get('.sync-status-text').should('contain', 'Syncing users');
+		cy.get('.notice-success').should('contain', 'User sync process has started.');
 
-		const checkSyncStatus = (attempts = 0) => {
-			if (attempts >= 9) return;
-
-			cy.wait(10000);
-			cy.visit('/wp-admin/admin.php?page=mailchimp_sf_options');
-			cy.get('body').then(($body) => {
-				if ($body.find('.mailchimp-sf-sync-progress').length === 0) {
-					return;
-				}
-				checkSyncStatus(attempts + 1);
-			});
-		};
-
-		checkSyncStatus();
+		waitForUserSyncToComplete();
 
 		// Verify success message
 		cy.get('.notice-success').should('be.visible');
@@ -174,23 +170,9 @@ describe('User Sync Tests', () => {
 			.click();
 
 		// Verify sync started
-		cy.get('.mailchimp-sf-sync-progress').should('be.visible');
-		cy.get('.sync-status-text').should('contain', 'Syncing users');
+		cy.get('.notice-success').should('contain', 'User sync process has started.');
 
-		const checkSyncStatus = (attempts = 0) => {
-			if (attempts >= 9) return;
-
-			cy.wait(10000);
-			cy.visit('/wp-admin/admin.php?page=mailchimp_sf_options');
-			cy.get('body').then(($body) => {
-				if ($body.find('.mailchimp-sf-sync-progress').length === 0) {
-					return;
-				}
-				checkSyncStatus(attempts + 1);
-			});
-		};
-
-		checkSyncStatus();
+		waitForUserSyncToComplete();
 
 		// Verify success message
 		cy.get('.notice-success').should('be.visible');
@@ -221,7 +203,19 @@ describe('User Sync Tests', () => {
 	});
 
 	it('Admin can cancel inprogress user sync', () => {
+		// A sync of one user can finish before the page shows the "Cancel Sync" button.
+		// More users than one batch (20) keep the sync running long enough to cancel it.
+		cy.deleteWPSubscriberUser();
+		cy.wpCli('wp user generate --count=25 --role=subscriber');
+
+		// Sync subscribers that already exist in Mailchimp. This only reads from Mailchimp.
 		cy.visit('/wp-admin/admin.php?page=mailchimp_sf_options');
+		cy.get('#enable_user_sync').uncheck({ force: true });
+		cy.get('#existing_contacts_only').trigger('change');
+		cy.get('.mailchimp-user-sync-user-roles input[type="checkbox"]').uncheck();
+		cy.get('input[name="mailchimp_sf_user_sync_settings[user_roles][subscriber]"]').check();
+		cy.get('input[name="mailchimp_sf_user_sync_settings[existing_contacts_only]"]').check();
+		cy.get('#mailchimp_sf_user_sync_settings_submit').click();
 
 		// Start sync
 		cy.get('a.mailchimp-sf-button.mailchimp-sf-button-submit.btn-primary')
@@ -233,6 +227,8 @@ describe('User Sync Tests', () => {
 
 		// Verify cancel message
 		cy.get('.notice-success').should('contain', 'User sync process will be cancelled soon.');
+
+		cy.deleteWPSubscriberUser();
 	});
 
 	it('New user and user update should sync to Mailchimp', () => {

@@ -32,7 +32,10 @@ Cypress.Commands.add('mailchimpLogin', (user = null, pass = null) => {
 	cy.capturePopup();
 
 	cy.get('#mailchimp_sf_oauth_connect').click();
-	cy.wait(6000);
+
+	// Wait for the Mailchimp login page. Each step below waits for the
+	// element of the next page, because Mailchimp's response time varies.
+	cy.popupGet('input#username');
 
 	// Accept cookie consent popup window (if present)
 	cy.popup().then(($popup) => {
@@ -49,17 +52,18 @@ Cypress.Commands.add('mailchimpLogin', (user = null, pass = null) => {
 		}
 	});
 
-	cy.popup().find('input#username').clear().type(username, { force: true });
-	cy.popup().find('button[type="submit"]').click({ force: true });
-	cy.wait(5000);
-	cy.popup().find('input#password').clear().type(password, { force: true });
-	cy.popup().find('button[type="submit"]').click({ force: true });
-	cy.wait(10000); // Not a best practice, but did not find a better way to handle this.
+	cy.popupGet('input#username').clear().type(username, { force: true });
+	cy.popupGet('button[type="submit"]').click({ force: true });
+	cy.popupGet('input#password').clear().type(password, { force: true });
+	cy.popupGet('button[type="submit"]').click({ force: true });
 
 	// DEV NOTE: This is where 2FA would appear. You must test with an account that does not enable 2FA.
 
-	cy.popup().find('input#submitButton').click({ force: true });
-	cy.wait(10000); // Not a best practice, but did not find a better way to handle this.
+	cy.popupGet('input#submitButton').click({ force: true });
+
+	// The plugin saves the token after the popup closes, then reloads the settings page.
+	cy.popupClosed();
+	cy.get('.user-profile-name', { timeout: 60000 }).should('be.visible');
 });
 
 /**

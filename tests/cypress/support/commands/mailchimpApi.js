@@ -83,7 +83,7 @@ async function getContactsFromAList(listId, status = null) {
  * Retrieve a contact's details from a Mailchimp list.
  *
  * This function fetches the details of a specific contact from a Mailchimp list
- * using the MD5 hash of the email address. If the contact is not found, it returns `null`.
+ * by its lowercase email address. If the contact is not found, it returns `null`.
  * Logs and rethrows unexpected errors for visibility.
  *
  * @param {string} listId - The Mailchimp list ID to search within.
@@ -104,14 +104,8 @@ async function getContactsFromAList(listId, status = null) {
  */
 async function getContact(email, listId) {
   try {
-    // Generate MD5 hash of the lowercase email address
-    const emailHash = require('crypto')
-      .createHash('md5')
-      .update(email.toLowerCase())
-      .digest('hex');
-
-    // Fetch and return the contact details
-    return await mailchimp.lists.getListMember(listId, emailHash);
+    // The API accepts the email address in place of its MD5 hash.
+    return await mailchimp.lists.getListMember(listId, email.toLowerCase());
   } catch (error) {
     if (error.response?.status === 404) {
       // Return null if the contact is not found
@@ -259,20 +253,13 @@ function deleteContactFromList(email, listName = '10up') {
  * @param {string} email - The email address of the contact to delete
  * @returns {Promise} - A promise that resolves when the contact is successfully deleted
  *
- * This function deletes a contact from the specified Mailchimp list by using the MD5 hash
- * of the lowercase email address. Mailchimp requires this hashed value to uniquely identify
- * contacts.
+ * This function deletes a contact from the specified Mailchimp list by its lowercase
+ * email address. The API accepts the email address in place of its MD5 hash.
  */
 async function deleteContact(listId, email) {
   try {
-      // Generate MD5 hash of the lowercase email address
-      const emailHash = require('crypto')
-          .createHash('md5')
-          .update(email.toLowerCase())
-          .digest('hex');
-
       // Delete the contact from the list
-      await mailchimp.lists.deleteListMember(listId, emailHash);
+      await mailchimp.lists.deleteListMember(listId, email.toLowerCase());
       console.log(`Successfully deleted contact: ${email}`);
   } catch (error) {
       console.error('Error deleting contact:', error.response ? error.response.body : error.message);

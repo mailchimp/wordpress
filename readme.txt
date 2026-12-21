@@ -1,10 +1,12 @@
 === Mailchimp List Subscribe Form ===
-Contributors: Mailchimp
-Tags:         mailchimp, email, newsletter, signup, marketing
-Tested up to: 7.0
-Stable tag:   2.1.0
-License:      GPL-2.0-or-later
-License URI:  https://spdx.org/licenses/GPL-2.0-or-later.html
+Contributors:      Mailchimp
+Tags:              mailchimp, email, newsletter, signup, marketing
+Requires at least: 6.6
+Tested up to:      7.0
+Requires PHP:      7.4
+Stable tag:        2.1.0
+License:           GPL-2.0-or-later
+License URI:       https://spdx.org/licenses/GPL-2.0-or-later.html
 
 Add a Mailchimp signup form block, widget, or shortcode to your WordPress site.
 
