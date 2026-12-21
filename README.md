@@ -91,7 +91,7 @@ Internationalization (i18n) is available on GlotPress at [https://translate.word
 | npm | 11 |
 | Composer | 2 |
 | PHP | 7.4 or later |
-| WordPress | 6.6 or later |
+| WordPress | 6.8 or later |
 
 `composer.json` sets `config.platform.php` to `7.4`, so Composer only installs packages that run on PHP 7.4.
 
