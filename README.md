@@ -146,8 +146,8 @@ The `tests` directory contains end-to-end tests for the project, utilizing Cypre
 1. Run `npm install`.
 2. Run `npm run build`.
 3. Run `npm run env:start`.
-4. Duplicate the `.env.test.sample` file and rename `.env.test`. Populate this file with your own Mailchimp account credentials.
-    - **NOTE:** Use a test account that does not require 2FA. 2FA will fail some of the tests.
+4. Duplicate the `.env.test.sample` file and rename `.env.test`. Populate this file with an API key and server prefix from your Mailchimp test account.
+    - **NOTE:** The tests connect the plugin with the API key, not with the OAuth login. The key's user must have the Owner, Admin or Manager role.
 5. Set your Mailchimp account up
     - Name the audience in your Mailchimp test account "10up". Required for `settings.test.js`.
     - Enable all merge fields. From your Mailchimp account home page -> `/audience/settings/` -> Edit merge fields/tags -> Set all merge fields to "visible". Required for `settings.test.js`.
