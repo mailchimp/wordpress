@@ -496,6 +496,20 @@ function mailchimp_sf_save_general_form_settings() {
 		admin_notice_success( $msg );
 	}
 
+	/* Form analytics. The form always sends this field, so a missing field means that the page is older than the setting. */
+	if ( isset( $_POST['mailchimp_sf_analytics_enabled'] ) ) {
+		$analytics = 'on' === sanitize_key( $_POST['mailchimp_sf_analytics_enabled'] ) ? 'on' : 'off';
+
+		if ( get_option( 'mailchimp_sf_analytics_enabled', 'on' ) !== $analytics ) {
+			$msg = 'on' === $analytics
+				? esc_html__( 'Form analytics enabled.', 'mailchimp' )
+				: esc_html__( 'Form analytics disabled.', 'mailchimp' );
+			Mailchimp_Admin_Notices::instance()->add( $msg, 'success' );
+		}
+
+		update_option( 'mailchimp_sf_analytics_enabled', $analytics );
+	}
+
 	$content = isset( $_POST['mc_header_content'] ) ? wp_kses_post( wp_unslash( $_POST['mc_header_content'] ) ) : '';
 	$content = str_replace( "\r\n", '<br/>', $content );
 	update_option( 'mc_header_content', $content );

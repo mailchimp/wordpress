@@ -405,6 +405,57 @@
 					<input type="submit" value="<?php esc_attr_e( 'Save Changes', 'mailchimp' ); ?>" class="mailchimp-sf-button mailchimp-sf-button-submit btn-primary" style="display: none;"/>
 				</div>
 			</div>
+
+			<div class="mailchimp-sf-section">
+				<?php
+				$analytics_setting = 'off' !== get_option( 'mailchimp_sf_analytics_enabled', 'on' );
+				$analytics_enabled = mailchimp_sf_is_analytics_enabled();
+				?>
+				<table class="widefat mailchimp-sf-settings-table mailchimp-sf-list-settings">
+					<thead>
+						<tr>
+							<th colspan="2">
+								<h2 class="mailchimp-sf-settings-table-title"><?php esc_html_e( 'Analytics settings', 'mailchimp' ); ?></h2>
+							</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr valign="top" class="last-row">
+							<th scope="row" class="mailchimp-sf-option-header">
+								<?php esc_html_e( 'Enable form analytics?', 'mailchimp' ); ?>
+							</th>
+							<td>
+							<div class="input-checkbox-wrapper">
+								<div class="input-checkbox-wrapper-inner">
+									<input name="mailchimp_sf_analytics_enabled" type="hidden" value="off" />
+									<input name="mailchimp_sf_analytics_enabled" type="checkbox" value="on" <?php checked( $analytics_setting ); ?> id="mailchimp_sf_analytics_enabled" class="mailchimp-sf-checkbox"<?php echo $analytics_setting !== $analytics_enabled ? ' aria-describedby="mailchimp-sf-analytics-override"' : ''; ?> />
+								</div>
+								<label for="mailchimp_sf_analytics_enabled">
+									<?php esc_html_e( 'Collect form views and signups to see how your forms are performing.', 'mailchimp' ); ?>
+								</label>
+							</div>
+							</td>
+						</tr>
+						<?php if ( $analytics_setting !== $analytics_enabled ) : ?>
+							<tr valign="top">
+								<td colspan="2" class="mailchimp-sf-note" id="mailchimp-sf-analytics-override">
+									<?php
+									echo wp_kses(
+										$analytics_enabled
+											? __( '<strong>Note:</strong> Code in your theme or a plugin overrides this setting and keeps form analytics enabled.', 'mailchimp' )
+											: __( '<strong>Note:</strong> Code in your theme or a plugin overrides this setting and keeps form analytics disabled.', 'mailchimp' ),
+										array( 'strong' => array() )
+									);
+									?>
+								</td>
+							</tr>
+						<?php endif; ?>
+					</tbody>
+				</table>
+				<div class="mailchimp-sf-section-footer">
+					<input type="submit" value="<?php esc_attr_e( 'Save Changes', 'mailchimp' ); ?>" class="mailchimp-sf-button mailchimp-sf-button-submit btn-primary" style="display: none;"/>
+				</div>
+			</div>
 		</form>
 	</div>
 	<div class="mailchimp-sf-settings-form-previewer">
