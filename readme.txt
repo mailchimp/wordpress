@@ -1,8 +1,8 @@
 === Mailchimp List Subscribe Form ===
 Contributors:      Mailchimp
 Tags:              mailchimp, email, newsletter, signup, marketing
-Requires at least: 6.6
-Tested up to:      7.0
+Requires at least: 6.8
+Tested up to:      7.2
 Requires PHP:      7.4
 Stable tag:        2.1.0
 License:           GPL-2.0-or-later

@@ -11,59 +11,42 @@ Cypress.Commands.add('mailchimpLogout', () => {
 });
 
 /**
- * Log into Mailchimp account
+ * Connect the plugin to the Mailchimp account
  *
- * Not sure we should put this much logic into one command, but we need
- * the Mailchimp login functionality to test settings.test.js independently
+ * Mailchimp emails a code during the OAuth login, so the tests cannot complete it.
+ * Instead, this command saves the test account's API key as the plugin's access
+ * token. The Mailchimp API accepts an API key as a Bearer token, so the plugin
+ * works the same as after an OAuth login.
  */
-Cypress.Commands.add('mailchimpLogin', (user = null, pass = null) => {
-	const username = user ?? Cypress.env('MAILCHIMP_USERNAME');
-	const password = pass ?? Cypress.env('MAILCHIMP_PASSWORD');
-
+Cypress.Commands.add('mailchimpLogin', () => {
 	cy.visit('/wp-admin/admin.php?page=mailchimp_sf_options');
 
 	// Logout if already connected.
 	cy.mailchimpLogout();
-
-	// Check Mailchimp login screen for OAuth login.
 	cy.get('#mailchimp_sf_oauth_connect').should('exist');
 
-	// Enable popup capture.
-	cy.capturePopup();
+	// The shell reads the credentials from the environment, so Cypress never prints them.
+	const php = [
+		"\\$result = ( new Mailchimp_Admin() )->verify_and_save_oauth_token( '$MC_TOKEN', '$MC_SERVER' );",
+		'if ( is_wp_error( \\$result ) ) { WP_CLI::error( \\$result->get_error_message() ); }',
+	].join(' ');
+	const token = Cypress.env('MAILCHIMP_API_KEY');
 
-	cy.get('#mailchimp_sf_oauth_connect').click();
-
-	// Wait for the Mailchimp login page. Each step below waits for the
-	// element of the next page, because Mailchimp's response time varies.
-	cy.popupGet('input#username');
-
-	// Accept cookie consent popup window (if present)
-	cy.popup().then(($popup) => {
-		const acceptButtonSelector = '#onetrust-accept-btn-handler';
-
-		// Check if the accept button is visible and click it
-		if (
-			$popup.find(acceptButtonSelector).length > 0 &&
-			$popup.find(acceptButtonSelector).is(':visible')
-		) {
-			$popup.find(acceptButtonSelector).click();
-		} else {
-			cy.log('Cookie consent popup not found or not visible.');
+	cy.exec(`npm --silent run env run tests-cli -- wp eval "${php}"`, {
+		env: { MC_TOKEN: token, MC_SERVER: Cypress.env('MAILCHIMP_API_SERVER_PREFIX') },
+		failOnNonZeroExit: false,
+		log: false,
+		timeout: 60000,
+	}).then(({ exitCode, stdout, stderr }) => {
+		if (exitCode !== 0) {
+			// wp-env prints the full command, so remove the token from its output.
+			const output = `${stdout}\n${stderr}`.split(token).join('[hidden]');
+			throw new Error(`Could not connect the plugin to Mailchimp.\n${output}`);
 		}
 	});
 
-	cy.popupGet('input#username').clear().type(username, { force: true });
-	cy.popupGet('button[type="submit"]').click({ force: true });
-	cy.popupGet('input#password').clear().type(password, { force: true });
-	cy.popupGet('button[type="submit"]').click({ force: true });
-
-	// DEV NOTE: This is where 2FA would appear. You must test with an account that does not enable 2FA.
-
-	cy.popupGet('input#submitButton').click({ force: true });
-
-	// The plugin saves the token after the popup closes, then reloads the settings page.
-	cy.popupClosed();
-	cy.get('.user-profile-name', { timeout: 60000 }).should('be.visible');
+	cy.visit('/wp-admin/admin.php?page=mailchimp_sf_options');
+	cy.get('.user-profile-name').should('be.visible');
 });
 
 /**

@@ -16,21 +16,10 @@ Cypress.Commands.add('capturePopup', () => {
 });
 
 /**
- * Returns a wrapped body of a captured popup
- *
- * The body is read once. If the popup loads a new page, use cy.popupGet().
- */
-Cypress.Commands.add('popup', () => {
-	const popup = Cypress.$(state.popup.document);
-	return cy.wrap(popup.contents().find('body'));
-});
-
-/**
  * Finds an element in the page that the captured popup shows now.
  *
- * cy.popup() keeps the body of the page that was open when it ran, so it
- * cannot see a page that loads later. This command reads the popup's
- * current document on every retry, until the element exists or the timeout ends.
+ * The popup loads more than one page. This command reads the popup's current
+ * document on every retry, until the element exists or the timeout ends.
  *
  * @param {string} selector         - The selector to find.
  * @param {object} options          - Options.
@@ -69,13 +58,8 @@ Cypress.Commands.add('popupGet', (selector, { timeout = 60000 } = {}) => {
 });
 
 /**
- * Waits until the captured popup is closed.
- *
- * @param {object} options          - Options.
- * @param {number} options.timeout  - How long to wait, in milliseconds.
+ * Closes the captured popup.
  */
-Cypress.Commands.add('popupClosed', ({ timeout = 60000 } = {}) => {
-	return cy.wrap(null, { log: false, timeout }).should(() => {
-		expect(!state.popup || state.popup.closed, 'popup is closed').to.equal(true);
-	});
+Cypress.Commands.add('closePopup', () => {
+	cy.then(() => state.popup.close());
 });
