@@ -26,6 +26,15 @@ $dc           = get_option( 'mc_datacenter', '' );
 		<div class="mailchimp-sf-analytics-wrapper">
 			<div class="mailchimp-sf-analytics-page">
 				<hr class="wp-header-end" />
+				<?php if ( ! mailchimp_sf_is_analytics_enabled() ) : ?>
+					<div class="notice notice-info inline" id="mailchimp-sf-analytics-disabled-notice">
+						<p>
+							<strong><?php esc_html_e( 'Form analytics is disabled.', 'mailchimp' ); ?></strong>
+							<?php esc_html_e( 'The plugin is not recording new form views or signups. You can still see earlier form data and subscriber activity from Mailchimp.', 'mailchimp' ); ?>
+							<a href="<?php echo esc_url( admin_url( 'admin.php?page=mailchimp_sf_options#mailchimp_sf_analytics_enabled' ) ); ?>"><?php esc_html_e( 'View analytics settings', 'mailchimp' ); ?></a>
+						</p>
+					</div>
+				<?php endif; ?>
 				<div class="mailchimp-sf-analytics-filters">
 					<div class="mailchimp-sf-analytics-filter-group">
 						<span

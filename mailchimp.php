@@ -189,7 +189,7 @@ function mailchimp_sf_load_resources() {
 		'phone_validation_error' => esc_html__( 'Please enter a valid phone number.', 'mailchimp' ),
 	);
 
-	if ( ! is_admin() ) {
+	if ( ! is_admin() && mailchimp_sf_is_analytics_enabled() ) {
 		$localize_data['analytics_ajax_url'] = admin_url( 'admin-ajax.php' );
 		$localize_data['analytics_nonce']    = wp_create_nonce( 'mailchimp_sf_analytics_nonce' );
 	}
@@ -494,6 +494,20 @@ function mailchimp_sf_save_general_form_settings() {
 		update_option( 'mc_use_unsub_link', 'off' );
 		$msg = esc_html__( 'Unsubscribe link turned Off!', 'mailchimp' );
 		admin_notice_success( $msg );
+	}
+
+	/* Form analytics. The form always sends this field, so a missing field means that the page is older than the setting. */
+	if ( isset( $_POST['mailchimp_sf_analytics_enabled'] ) ) {
+		$analytics = 'on' === sanitize_key( $_POST['mailchimp_sf_analytics_enabled'] ) ? 'on' : 'off';
+
+		if ( get_option( 'mailchimp_sf_analytics_enabled', 'on' ) !== $analytics ) {
+			$msg = 'on' === $analytics
+				? esc_html__( 'Form analytics enabled.', 'mailchimp' )
+				: esc_html__( 'Form analytics disabled.', 'mailchimp' );
+			Mailchimp_Admin_Notices::instance()->add( $msg, 'success' );
+		}
+
+		update_option( 'mailchimp_sf_analytics_enabled', $analytics );
 	}
 
 	$content = isset( $_POST['mc_header_content'] ) ? wp_kses_post( wp_unslash( $_POST['mc_header_content'] ) ) : '';
@@ -1023,6 +1037,31 @@ function mailchimp_sf_get_access_token() {
  */
 function mailchimp_sf_should_display_form() {
 	return mailchimp_sf_get_api() && ! get_option( 'mailchimp_sf_auth_error' ) && get_option( 'mc_list_id' );
+}
+
+/**
+ * Check whether form analytics is on.
+ *
+ * Call this when a request needs the answer, not while the plugin loads.
+ * The plugin loads before the theme, so an early call misses a filter in a theme.
+ *
+ * @since x.x.x
+ * @return bool True when the plugin records form views and signups.
+ */
+function mailchimp_sf_is_analytics_enabled() {
+	// A site that never saved the setting has no option, and analytics is on.
+	$enabled = 'off' !== get_option( 'mailchimp_sf_analytics_enabled', 'on' );
+
+	/**
+	 * Filter whether the plugin records form views and signups.
+	 *
+	 * The return value overrides the setting on the settings screen.
+	 *
+	 * @since x.x.x
+	 *
+	 * @param bool $enabled Whether form analytics is on. Defaults to the saved setting.
+	 */
+	return (bool) apply_filters( 'mailchimp_sf_analytics_enabled', $enabled );
 }
 
 /**

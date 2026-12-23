@@ -151,6 +151,52 @@ describe('Analytics admin page', () => {
 			cy.get('#mailchimp-sf-list-filter option').should('have.length.greaterThan', 0);
 		});
 
+		describe('Form analytics disabled notice', () => {
+			const analyticsUrl = '/wp-admin/admin.php?page=mailchimp_sf_analytics';
+			const notice = '#mailchimp-sf-analytics-disabled-notice';
+			const option = 'mailchimp_sf_analytics_enabled';
+
+			// Later specs use the same site, so put the default back even when a test fails.
+			after(() => {
+				cy.wpCli(`wp option delete ${option}`, true);
+			});
+
+			it('Notice does not show when form analytics is enabled', () => {
+				cy.wpCli(`wp option delete ${option}`, true);
+				cy.visit(analyticsUrl);
+				cy.get('[data-section="form-performance"]').should('exist');
+				cy.get(notice).should('not.exist');
+			});
+
+			it('Notice shows when form analytics is disabled, and earlier data still shows', () => {
+				cy.wpCli(`wp option update ${option} off`);
+				cy.intercept('POST', '**/admin-ajax.php', (req) => {
+					if (isFormPerformanceRequest(req)) {
+						req.reply(
+							wpJsonSuccessFp(
+								buildFormPerformanceData({ total_views: 500, total_submissions: 150 }),
+							),
+						);
+						return;
+					}
+					if (isSubscriberActivityRequest(req)) {
+						req.reply(wpJsonSuccess(buildSuccessData()));
+						return;
+					}
+					req.continue();
+				});
+				cy.visit(analyticsUrl);
+				cy.get(notice)
+					.should('be.visible')
+					.and('contain', 'The plugin is not recording new form views or signups.');
+				cy.get(`${notice} a`)
+					.should('have.attr', 'href')
+					.and('include', 'page=mailchimp_sf_options');
+				cy.get('#mailchimp-sf-ao-views').should('have.text', '500');
+				cy.get('[data-section="subscriber-activity"]').should('have.class', 'is-ready');
+			});
+		});
+
 		describe('Subscriber activity chart (stubbed)', () => {
 			const analyticsUrl = '/wp-admin/admin.php?page=mailchimp_sf_analytics';
 

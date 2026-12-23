@@ -137,6 +137,59 @@ describe('Admin can update plugin settings', () => {
 		});
 	});
 
+	describe('Form analytics setting', () => {
+		const option = 'mailchimp_sf_analytics_enabled';
+
+		// Later specs use the same site, so put the default back even when a test fails.
+		beforeEach(() => {
+			cy.wpCli(`wp option delete ${option}`, true);
+		});
+		after(() => {
+			cy.wpCli(`wp option delete ${option}`, true);
+		});
+
+		function verifyViewRequests(expectedPerPage) {
+			[shortcodePostURL, blockPostPostURL].forEach((url) => {
+				const viewRequests = [];
+				cy.intercept('POST', '**/admin-ajax.php', (req) => {
+					if (String(req.body).includes('mailchimp_sf_track_form_view')) {
+						viewRequests.push(req.url);
+					}
+					req.continue();
+				});
+
+				cy.visit(url);
+				cy.get('.mc_signup_form[data-list-id]').should('exist');
+				cy.window()
+					.its('mailchimpSF')
+					.should(
+						expectedPerPage ? 'have.property' : 'not.have.property',
+						'analytics_ajax_url',
+					);
+				cy.wrap(viewRequests).should('have.length', expectedPerPage);
+			});
+		}
+
+		it('Admin can turn form analytics off and on', () => {
+			// A site that never saved the setting records analytics.
+			cy.visit('/wp-admin/admin.php?page=mailchimp_sf_options');
+			cy.get(`#${option}`).should('be.checked');
+			verifyViewRequests(1);
+
+			// Turn off, starting from a site that never saved the setting.
+			cy.setSettingsOption(`#${option}`, false);
+			cy.get('.notice.notice-success').contains('Form analytics disabled.');
+			cy.get(`#${option}`).should('not.be.checked');
+			verifyViewRequests(0);
+
+			// Turn on again.
+			cy.setSettingsOption(`#${option}`, true);
+			cy.get('.notice.notice-success').contains('Form analytics enabled.');
+			cy.get(`#${option}`).should('be.checked');
+			verifyViewRequests(1);
+		});
+	});
+
 	it('Proper error message should display if unsubscribed user try to subscribe', () => {
 		cy.visit('/wp-admin/admin.php?page=mailchimp_sf_options');
 		cy.get('#mc_double_optin').uncheck();

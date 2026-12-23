@@ -201,6 +201,12 @@ class Mailchimp_Analytics_Data {
 	 * Handle the AJAX form view tracking request.
 	 */
 	public function handle_form_view() {
+		// Pages cached while analytics was on keep sending this request. Reply with
+		// a 200 status, so visitors do not see a failed request in the console.
+		if ( ! mailchimp_sf_is_analytics_enabled() ) {
+			wp_send_json_error( 'Form analytics is disabled.', 200 );
+		}
+
 		// Verify nonce.
 		if ( ! isset( $_POST['mailchimp_sf_nonce'] ) || ! wp_verify_nonce( sanitize_key( $_POST['mailchimp_sf_nonce'] ), 'mailchimp_sf_analytics_nonce' ) ) {
 			wp_send_json_error( 'Invalid nonce.', 403 );
@@ -307,6 +313,10 @@ class Mailchimp_Analytics_Data {
 	 * @param string $list_id The list ID.
 	 */
 	public function track_submission( $list_id ) {
+		if ( ! mailchimp_sf_is_analytics_enabled() ) {
+			return;
+		}
+
 		if ( ! empty( $list_id ) ) {
 			$this->increment_submissions( $list_id );
 		}
