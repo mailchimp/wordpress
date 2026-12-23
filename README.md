@@ -43,6 +43,8 @@ The **Analytics** screen shows how many times your signup forms were viewed and 
 
 Form analytics is enabled by default. To disable it, go to the **Mailchimp** settings screen, clear the checkbox under **Enable form analytics?** and save your changes. The plugin then stops sending the request and stops counting views and signups. Your forms keep working, and the data already collected is kept.
 
+If your site uses a full-page cache, clear it after you change this setting or the filter. Until you do, pages cached while form analytics was enabled keep sending the request, and the plugin ignores it. Pages cached while form analytics was disabled do not count views after you enable it again.
+
 Developers can use the `mailchimp_sf_analytics_enabled` filter in a theme or a plugin. The filter overrides the setting. For example, this code disables form analytics:
 
 ```php

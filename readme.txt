@@ -43,6 +43,14 @@ If these constants are added after you've already authenticated with Mailchimp, 
 
 You need to ensure that the fields are enabled both in your Mailchimp account (Audience > Signup forms) and in the settings of this plugin.  Once the fields are enabled in both places, then they'll appear in the editor and frontend of your site.
 
+= How do I disable form analytics? =
+
+To count form views, the plugin sends a small request from the visitor's browser to `admin-ajax.php` each time a page with a signup form loads. To stop this request, go to the **Mailchimp** settings screen, clear the checkbox under **Enable form analytics?** and save your changes. The plugin then stops counting views and signups. Your forms keep working, and the data already collected is kept.
+
+Developers can use the `mailchimp_sf_analytics_enabled` filter instead. The filter overrides the setting.
+
+If your site uses a full-page cache, clear it after you change the setting or the filter.
+
 = How can I translate “MailChimp List Subscribe Form”? =
 
 Internationalization (i18n) is available on GlotPress at [https://translate.wordpress.org/projects/wp-plugins/mailchimp/](https://translate.wordpress.org/projects/wp-plugins/mailchimp/).  Any assistance [translating the plugin](https://translate.wordpress.org/projects/wp-plugins/mailchimp/) is greatly appreciated!
