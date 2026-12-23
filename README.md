@@ -37,6 +37,18 @@ define( 'MAILCHIMP_SF_ENCRYPTION_SALT', 'put your unique phrase here' );
 
 If these constants are added after you've already authenticated with Mailchimp, you will need to reconnect your account. To avoid this, you can copy the values from `LOGGED_IN_KEY` and `LOGGED_IN_SALT` (if they exist) to `MAILCHIMP_SF_ENCRYPTION_KEY` and `MAILCHIMP_SF_ENCRYPTION_SALT` respectively.
 
+## Form Analytics
+
+The **Analytics** screen shows how many times your signup forms were viewed and submitted. To count views, the plugin sends a small request from the visitor's browser to `admin-ajax.php` each time a page with a signup form loads. A page with forms for more than one list sends one request per list. This request also runs on pages served from a full-page cache. The plugin stores daily totals for each list and form in your WordPress database. It does not store any information about the visitor.
+
+Form analytics is enabled by default. To disable it, go to the **Mailchimp** settings screen, clear the checkbox under **Enable form analytics?** and save your changes. The plugin then stops sending the request and stops counting views and signups. Your forms keep working, and the data already collected is kept.
+
+Developers can use the `mailchimp_sf_analytics_enabled` filter in a theme or a plugin. The filter overrides the setting. For example, this code disables form analytics:
+
+```php
+add_filter( 'mailchimp_sf_analytics_enabled', '__return_false' );
+```
+
 ## Installation
 
 This section describes how to install the plugin and get started using it.
