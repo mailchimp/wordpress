@@ -204,7 +204,7 @@ class Mailchimp_Analytics_Data {
 		// Pages cached while analytics was on keep sending this request. Reply with
 		// a 200 status, so visitors do not see a failed request in the console.
 		if ( ! mailchimp_sf_is_analytics_enabled() ) {
-			wp_send_json_error( 'Analytics is off.', 200 );
+			wp_send_json_error( 'Form analytics is disabled.', 200 );
 		}
 
 		// Verify nonce.
