@@ -4,17 +4,18 @@ describe('Admin can connect to "Mailchimp" Account', () => {
 		cy.login();
 	});
 
-	it('Can connect to "Mailchimp" using OAuth flow.', () => {
+	// The test stops at the login page, because Mailchimp then asks for an email code.
+	it('Can open the "Mailchimp" login page from the connect button.', () => {
 		cy.visit('/wp-admin/admin.php?page=mailchimp_sf_options');
+		cy.mailchimpLogout();
 
-		// Logout if already connected.
-		cy.get('body').then(($body) => {
-			if ($body.find('input[value="Log out"]').length > 0) {
-				cy.get('input[value="Log out"]').click();
-			}
-		});
+		cy.capturePopup();
+		cy.get('#mailchimp_sf_oauth_connect').click();
+		cy.popupGet('input#username').should('exist');
+		cy.closePopup();
+	});
 
-		// Mailchimp connection login as a command in order to be reusable
+	it('Shows the connected account and its audiences.', () => {
 		cy.mailchimpLogin();
 
 		// Logout exists
